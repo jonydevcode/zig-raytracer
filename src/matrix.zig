@@ -13,18 +13,6 @@ pub const Matrix = struct {
         return Matrix{ .rows = rows, .cols = cols, .values = [_]u8{0} ** 16 };
     }
 
-    pub fn init2x2() Matrix {
-        return Matrix.init(2, 2);
-    }
-
-    pub fn init3x3() Matrix {
-        return Matrix.init(3, 3);
-    }
-
-    pub fn init4x4() Matrix {
-        return Matrix.init(4, 4);
-    }
-
     pub fn initWithValues(comptime rows: usize, comptime cols: usize, values: [rows][cols]f64) Matrix {
         var m = Matrix{
             .rows = rows,
@@ -40,10 +28,6 @@ pub const Matrix = struct {
         return m;
     }
 
-    pub fn init4x4WithValues(values: [4][4]f64) Matrix {
-        return initWithValues(4, 4, values);
-    }
-
     pub fn set(self: *Matrix, row: usize, col: usize, val: f64) void {
         self.values[row * self.cols + col] = val;
     }
@@ -52,11 +36,25 @@ pub const Matrix = struct {
         return self.values[row * self.cols + col];
     }
 
-    // pub fn equal(self: *Matrix, other: *Matrix) bool {}
+    pub fn equal(self: *const Matrix, other: *const Matrix) bool {
+        if (self.rows != other.rows or self.cols != other.cols) return false;
+
+        for (0..self.rows) |r| {
+            for (0..self.cols) |c| {
+                if (!float.equal(self.get(r, c), other.get(r, c))) return false;
+            }
+        }
+
+        return true;
+    }
+
+    pub fn multiplyByMatrix(self: *const Matrix, other: *const Matrix) Matrix {
+        const M = Matrix.init(self.rows, other.cols);
+    }
 };
 
 test "Constructing and inspecting a 4x4 matrix" {
-    const m = Matrix.init4x4WithValues(.{
+    const m = Matrix.initWithValues(4, 4, .{
         .{ 1, 2, 3, 4 },
         .{ 5.5, 6.5, 7.5, 8.5 },
         .{ 9, 10, 11, 12 },
@@ -86,4 +84,38 @@ test "A 3x3 matrix ought to be representable" {
     try expect(float.equal(m.get(0, 0), -3));
     try expect(float.equal(m.get(1, 1), -2));
     try expect(float.equal(m.get(2, 2), 1));
+}
+
+test "Matrix equality with identical matrices" {
+    const A = Matrix.initWithValues(4, 4, .{
+        .{ 1, 2, 3, 4 },
+        .{ 5, 6, 7, 8 },
+        .{ 9, 8, 7, 6 },
+        .{ 5, 4, 3, 2 },
+    });
+    const B = Matrix.initWithValues(4, 4, .{
+        .{ 1, 2, 3, 4 },
+        .{ 5, 6, 7, 8 },
+        .{ 9, 8, 7, 6 },
+        .{ 5, 4, 3, 2 },
+    });
+
+    try expect(A.equal(&B));
+}
+
+test "Matrix equality with different matrices" {
+    const A = Matrix.initWithValues(4, 4, .{
+        .{ 1, 2, 3, 4 },
+        .{ 5, 6, 7, 8 },
+        .{ 9, 8, 7, 6 },
+        .{ 5, 4, 3, 2 },
+    });
+    const B = Matrix.initWithValues(4, 4, .{
+        .{ 1, 2, 3, 4 },
+        .{ 5, 6, 7, 8 },
+        .{ 9, 8, 7, 6 },
+        .{ 5, 4, 3, 0 },
+    });
+
+    try expect(!A.equal(&B));
 }
