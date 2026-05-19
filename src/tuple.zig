@@ -1,0 +1,169 @@
+const std = @import("std");
+const float = @import("float.zig");
+const expect = std.testing.expect;
+const expectEqual = std.testing.expectEqual;
+
+const Tuple = struct {
+    x: f64,
+    y: f64,
+    z: f64,
+    w: f64, // 0 = direction, 1 = point
+
+    pub fn init(x: f64, y: f64, z: f64, w: f64) Tuple {
+        return Tuple{ .x = x, .y = y, .z = z, .w = w };
+    }
+
+    pub fn point(x: f64, y: f64, z: f64) Tuple {
+        return Tuple{ .x = x, .y = y, .z = z, .w = 1.0 };
+    }
+
+    pub fn vector(x: f64, y: f64, z: f64) Tuple {
+        return Tuple{ .x = x, .y = y, .z = z, .w = 0.0 };
+    }
+
+    pub fn isPoint(self: Tuple) bool {
+        return float.equal(self.w, 1.0);
+    }
+
+    pub fn isVector(self: Tuple) bool {
+        return float.equal(self.w, 0.0);
+    }
+
+    pub fn plus(self: Tuple, tuple: Tuple) Tuple {
+        return Tuple{ .x = self.x + tuple.x, .y = self.y + tuple.y, .z = self.z + tuple.z, .w = self.w + tuple.w };
+    }
+
+    pub fn minus(self: Tuple, tuple: Tuple) Tuple {
+        return Tuple{ .x = self.x - tuple.x, .y = self.y - tuple.y, .z = self.z - tuple.z, .w = self.w - tuple.w };
+    }
+
+    pub fn equal(self: Tuple, tuple: Tuple) bool {
+        return float.equal(self.x, tuple.x) and float.equal(self.y, tuple.y) and float.equal(self.z, tuple.z) and float.equal(self.w, tuple.w);
+    }
+
+    pub fn negate(self: Tuple) Tuple {
+        return Tuple{ .x = -self.x, .y = -self.y, .z = -self.z, .w = -self.w };
+    }
+
+    pub fn scalarMultiply(self: Tuple, a: f64) Tuple {
+        return Tuple{ .x = a * self.x, .y = a * self.y, .z = a * self.z, .w = a * self.w };
+    }
+
+    pub fn scalarDivide(self: Tuple, a: f64) Tuple {
+        return Tuple{ .x = self.x / a, .y = self.y / a, .z = self.z / a, .w = self.w / a };
+    }
+
+    pub fn magnitude(self: Tuple) f64 {
+        return std.math.sqrt(self.x * self.x + self.y * self.y + self.z * self.z + self.w * self.w);
+    }
+
+    pub fn normalize(self: Tuple) Tuple {
+        const mag = self.magnitude();
+        return Tuple{ .x = self.x / mag, .y = self.y / mag, .z = self.z / mag, .w = self.w / mag };
+    }
+
+    pub fn dot(self: Tuple, other: Tuple) f64 {
+        return self.x * other.x +
+            self.y * other.y +
+            self.z * other.z + self.w * other.w;
+    }
+};
+
+test "A tuple with w=1.0 is a point" {
+    const a = Tuple.init(4.3, -4.2, 3.1, 1.0);
+
+    try expect(a.isPoint());
+    try expect(!a.isVector());
+}
+
+test "A tuple with w=0 is a vector" {
+    const a = Tuple.init(4.3, -4.2, 3.1, 0.0);
+
+    try expect(!a.isPoint());
+    try expect(a.isVector());
+}
+
+test "Adding two tuples" {
+    const a1 = Tuple.init(3, -2, 5, 1);
+    const a2 = Tuple.init(-2, 3, 1, 0);
+
+    try expect(a1.plus(a2).equal(Tuple.init(1, 1, 6, 1)));
+}
+
+test "Subtracting two points" {
+    const p1 = Tuple.point(3, 2, 1);
+    const p2 = Tuple.point(5, 6, 7);
+
+    try expect(p1.minus(p2).equal(Tuple.vector(-2, -4, -6)));
+}
+
+test "Subtracting a vector from a point" {
+    const p = Tuple.point(3, 2, 1);
+    const v = Tuple.vector(5, 6, 7);
+
+    try expect(p.minus(v).equal(Tuple.point(-2, -4, -6)));
+}
+
+test "Subtracting two vectors" {
+    const v1 = Tuple.vector(3, 2, 1);
+    const v2 = Tuple.vector(5, 6, 7);
+
+    try expect(v1.minus(v2).equal(Tuple.vector(-2, -4, -6)));
+}
+
+test "Subtracting a vector from the zero vector" {
+    const zero = Tuple.vector(0, 0, 0);
+    const v = Tuple.vector(1, -2, 3);
+
+    try expect(zero.minus(v).equal(Tuple.vector(-1, 2, -3)));
+}
+
+test "Negating a tuple" {
+    const a = Tuple.init(1, -2, 3, -4);
+
+    try expect(a.negate().equal(Tuple.init(-1, 2, -3, 4)));
+}
+
+test "Multiplying a tuple by a scalar" {
+    const a = Tuple.init(1, -2, 3, -4);
+    try expect(a.scalarMultiply(3.5).equal(Tuple.init(3.5, -7, 10.5, -14)));
+}
+
+test "Multiplying a tuple by a fraction" {
+    const a = Tuple.init(1, -2, 3, -4);
+    try expect(a.scalarMultiply(0.5).equal(Tuple.init(0.5, -1, 1.5, -2)));
+}
+
+test "Dividing a tuple by a scalar" {
+    const a = Tuple.init(1, -2, 3, -4);
+    try expect(a.scalarDivide(2).equal(Tuple.init(0.5, -1, 1.5, -2)));
+}
+
+test "Vector magnitude tests" {
+    const v1 = Tuple.vector(1, 0, 0);
+    try expect(float.equal(v1.magnitude(), 1));
+    const v2 = Tuple.vector(0, 1, 0);
+    try expect(float.equal(v2.magnitude(), 1));
+    const v3 = Tuple.vector(0, 0, 1);
+    try expect(float.equal(v3.magnitude(), 1));
+    const v4 = Tuple.vector(1, 2, 3);
+    try expect(float.equal(v4.magnitude(), @sqrt(14)));
+    const v5 = Tuple.vector(-1, -2, -3);
+    try expect(float.equal(v5.magnitude(), @sqrt(14)));
+}
+
+test "Normalizing vectors" {
+    const v1 = Tuple.vector(4, 0, 0);
+    try expect(v1.normalize().equal(Tuple.vector(1, 0, 0)));
+    const v2 = Tuple.vector(1, 2, 3);
+    try expect(v2.normalize().equal(Tuple.vector(0.26726, 0.53452, 0.80178)));
+    const v3 = Tuple.vector(1, 2, 3);
+    const norm = v3.normalize();
+    try expect(float.equal(norm.magnitude(), 1));
+}
+
+test "The dot product of two tuples" {
+    const a = Tuple.vector(1, 2, 3);
+    const b = Tuple.vector(2, 3, 4);
+    try expect(float.equal(a.dot(b), 20));
+}
