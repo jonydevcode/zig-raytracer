@@ -2,8 +2,9 @@ const std = @import("std");
 const float = @import("float.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
+const assert = std.debug.assert;
 
-const Tuple = struct {
+pub const Tuple = struct {
     x: f64,
     y: f64,
     z: f64,
@@ -45,11 +46,11 @@ const Tuple = struct {
         return Tuple{ .x = -self.x, .y = -self.y, .z = -self.z, .w = -self.w };
     }
 
-    pub fn scalarMultiply(self: Tuple, a: f64) Tuple {
+    pub fn multiplyByScalar(self: Tuple, a: f64) Tuple {
         return Tuple{ .x = a * self.x, .y = a * self.y, .z = a * self.z, .w = a * self.w };
     }
 
-    pub fn scalarDivide(self: Tuple, a: f64) Tuple {
+    pub fn divideByScalar(self: Tuple, a: f64) Tuple {
         return Tuple{ .x = self.x / a, .y = self.y / a, .z = self.z / a, .w = self.w / a };
     }
 
@@ -66,6 +67,12 @@ const Tuple = struct {
         return self.x * other.x +
             self.y * other.y +
             self.z * other.z + self.w * other.w;
+    }
+
+    pub fn cross(self: Tuple, other: Tuple) Tuple {
+        assert(self.isVector());
+        assert(other.isVector());
+        return Tuple.vector(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
     }
 };
 
@@ -126,17 +133,17 @@ test "Negating a tuple" {
 
 test "Multiplying a tuple by a scalar" {
     const a = Tuple.init(1, -2, 3, -4);
-    try expect(a.scalarMultiply(3.5).equal(Tuple.init(3.5, -7, 10.5, -14)));
+    try expect(a.multiplyByScalar(3.5).equal(Tuple.init(3.5, -7, 10.5, -14)));
 }
 
 test "Multiplying a tuple by a fraction" {
     const a = Tuple.init(1, -2, 3, -4);
-    try expect(a.scalarMultiply(0.5).equal(Tuple.init(0.5, -1, 1.5, -2)));
+    try expect(a.multiplyByScalar(0.5).equal(Tuple.init(0.5, -1, 1.5, -2)));
 }
 
 test "Dividing a tuple by a scalar" {
     const a = Tuple.init(1, -2, 3, -4);
-    try expect(a.scalarDivide(2).equal(Tuple.init(0.5, -1, 1.5, -2)));
+    try expect(a.divideByScalar(2).equal(Tuple.init(0.5, -1, 1.5, -2)));
 }
 
 test "Vector magnitude tests" {
@@ -166,4 +173,11 @@ test "The dot product of two tuples" {
     const a = Tuple.vector(1, 2, 3);
     const b = Tuple.vector(2, 3, 4);
     try expect(float.equal(a.dot(b), 20));
+}
+
+test "The cross product of two vectors" {
+    const a = Tuple.vector(1, 2, 3);
+    const b = Tuple.vector(2, 3, 4);
+    try expect(a.cross(b).equal(Tuple.vector(-1, 2, -1)));
+    try expect(b.cross(a).equal(Tuple.vector(1, -2, 1)));
 }
