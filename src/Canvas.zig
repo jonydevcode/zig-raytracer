@@ -1,7 +1,7 @@
 const Canvas = @This();
 
 const std = @import("std");
-const Color = @import("color.zig");
+const Color = @import("Color.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
@@ -9,7 +9,6 @@ const assert = std.debug.assert;
 width: usize,
 height: usize,
 pixels: []Color,
-allocator: std.mem.Allocator,
 
 fn colorClamp(c: f64) u8 {
     const clamped = @max(@min(c * 255.0, 255.0), 0.0);
@@ -21,11 +20,11 @@ pub fn init(allocator: std.mem.Allocator, width: usize, height: usize) !Canvas {
     const pixels = try allocator.alloc(Color, len);
     @memset(pixels, Color.init(0, 0, 0));
 
-    return Canvas{ .width = width, .height = height, .pixels = pixels, .allocator = allocator };
+    return Canvas{ .width = width, .height = height, .pixels = pixels };
 }
 
-pub fn deinit(self: *Canvas) void {
-    self.allocator.free(self.pixels);
+pub fn deinit(self: *Canvas, allocator: std.mem.Allocator) void {
+    allocator.free(self.pixels);
     self.* = undefined;
 }
 
@@ -37,8 +36,7 @@ pub fn pixelAt(self: *const Canvas, x: usize, y: usize) Color {
     return self.pixels[y * self.width + x];
 }
 
-pub fn toPPM(self: *const Canvas, buf: []u8) ![]u8 {
-    var writer = std.Io.Writer.fixed(buf);
+pub fn writePPM(self: *const Canvas, writer: *std.Io.Writer) !void {
     try writer.print("P3\n{} {}\n255\n", .{ self.width, self.height });
 
     for (0..self.height) |y| {
@@ -63,13 +61,11 @@ pub fn toPPM(self: *const Canvas, buf: []u8) ![]u8 {
         }
         try writer.print("{s}\n", .{line[0..line_writer.end]});
     }
-
-    return buf[0..writer.end];
 }
 
 test "Creating a canvas" {
     var c = try Canvas.init(std.testing.allocator, 10, 20);
-    defer c.deinit();
+    defer c.deinit(std.testing.allocator);
     try expectEqual(c.width, 10);
     try expectEqual(c.height, 20);
 
@@ -81,7 +77,7 @@ test "Creating a canvas" {
 
 test "Writing pixels to a canvas" {
     var c = try Canvas.init(std.testing.allocator, 10, 20);
-    defer c.deinit();
+    defer c.deinit(std.testing.allocator);
 
     const red = Color.init(1, 0, 0);
     c.writePixel(2, 3, red);
@@ -90,7 +86,7 @@ test "Writing pixels to a canvas" {
 
 test "PPM test" {
     var c = try Canvas.init(std.testing.allocator, 10, 2);
-    defer c.deinit();
+    defer c.deinit(std.testing.allocator);
 
     const p = Color.init(1, 0.8, 0.6);
     for (0..10) |x| {
@@ -101,10 +97,12 @@ test "PPM test" {
     c.writePixel(5, 0, Color.init(0, 0, 0));
     c.writePixel(5, 1, Color.init(0, 0, 0));
 
-    var buf: [1024]u8 = undefined;
-    const ppm = try c.toPPM(&buf);
+    var alloc = std.Io.Writer.Allocating.init(std.testing.allocator);
+    defer alloc.deinit();
+    try c.writePPM(&alloc.writer);
+    const ppm = alloc.written();
 
-    // std.debug.print("{s}\n", .{ppm});
+    std.debug.print("{s}\n", .{ppm});
 
     try expect(std.mem.startsWith(u8, ppm,
         \\P3

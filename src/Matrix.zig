@@ -2,7 +2,7 @@ const Matrix = @This();
 
 const std = @import("std");
 const float = @import("float.zig");
-const Tuple = @import("tuple.zig");
+const Tuple = @import("Tuple.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;

@@ -76,6 +76,10 @@ pub fn cross(self: Tuple, other: Tuple) Tuple {
     return Tuple.vector(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
 }
 
+pub fn clone(self: Tuple) Tuple {
+    return Tuple{ .x = self.x, .y = self.y, .z = self.z, .w = self.w };
+}
+
 test "A tuple with w=1.0 is a point" {
     const a = Tuple.init(4.3, -4.2, 3.1, 1.0);
 

@@ -1,87 +1,87 @@
+const Transformation = @This();
+
 const std = @import("std");
-const float = @import("float.zig");
-const Tuple = @import("tuple.zig");
-const Matrix = @import("matrix.zig");
+const float = @import("Float.zig");
+const Tuple = @import("Tuple.zig");
+const Matrix = @import("Matrix.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
 const pi = std.math.pi;
 const identity_matrix = Matrix.identity_matrix;
 
-pub const Transformation = struct {
-    transformation_matrix: Matrix,
+transformation_matrix: Matrix,
 
-    pub fn translation(x: f64, y: f64, z: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(0, 3, x);
-        m.set(1, 3, y);
-        m.set(2, 3, z);
-        return Transformation{ .transformation_matrix = m };
-    }
+pub fn translation(x: f64, y: f64, z: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(0, 3, x);
+    m.set(1, 3, y);
+    m.set(2, 3, z);
+    return Transformation{ .transformation_matrix = m };
+}
 
-    pub fn inverse(t: *const Transformation) Matrix.MatrixError!Transformation {
-        const inv_mat = try t.transformation_matrix.inverse();
-        return Transformation{ .transformation_matrix = inv_mat };
-    }
+pub fn inverse(t: *const Transformation) Matrix.MatrixError!Transformation {
+    const inv_mat = try t.transformation_matrix.inverse();
+    return Transformation{ .transformation_matrix = inv_mat };
+}
 
-    pub fn multiplyByTuple(self: *const Transformation, p: Tuple) Tuple {
-        return self.transformation_matrix.multiplyByTuple(p);
-    }
+pub fn multiplyByTuple(self: *const Transformation, p: Tuple) Tuple {
+    return self.transformation_matrix.multiplyByTuple(p);
+}
 
-    pub fn multiplyByTransformation(self: *const Transformation, t: *const Transformation) Transformation {
-        return Transformation{ .transformation_matrix = self.transformation_matrix.multiplyBy4x4Matrix(&t.transformation_matrix) };
-    }
+pub fn multiplyByTransformation(self: *const Transformation, t: *const Transformation) Transformation {
+    return Transformation{ .transformation_matrix = self.transformation_matrix.multiplyBy4x4Matrix(&t.transformation_matrix) };
+}
 
-    pub fn then(self: *const Transformation, t: *const Transformation) Transformation {
-        return t.multiplyByTransformation(self);
-    }
+pub fn then(self: *const Transformation, t: *const Transformation) Transformation {
+    return t.multiplyByTransformation(self);
+}
 
-    pub fn scaling(x: f64, y: f64, z: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(0, 0, x);
-        m.set(1, 1, y);
-        m.set(2, 2, z);
-        return Transformation{ .transformation_matrix = m };
-    }
+pub fn scaling(x: f64, y: f64, z: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(0, 0, x);
+    m.set(1, 1, y);
+    m.set(2, 2, z);
+    return Transformation{ .transformation_matrix = m };
+}
 
-    pub fn rotation_x(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(1, 1, @cos(rad));
-        m.set(1, 2, -@sin(rad));
-        m.set(2, 1, @sin(rad));
-        m.set(2, 2, @cos(rad));
-        return Transformation{ .transformation_matrix = m };
-    }
+pub fn rotation_x(rad: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(1, 1, @cos(rad));
+    m.set(1, 2, -@sin(rad));
+    m.set(2, 1, @sin(rad));
+    m.set(2, 2, @cos(rad));
+    return Transformation{ .transformation_matrix = m };
+}
 
-    pub fn rotation_y(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(0, 0, @cos(rad));
-        m.set(0, 2, @sin(rad));
-        m.set(2, 0, -@sin(rad));
-        m.set(2, 2, @cos(rad));
-        return Transformation{ .transformation_matrix = m };
-    }
+pub fn rotation_y(rad: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(0, 0, @cos(rad));
+    m.set(0, 2, @sin(rad));
+    m.set(2, 0, -@sin(rad));
+    m.set(2, 2, @cos(rad));
+    return Transformation{ .transformation_matrix = m };
+}
 
-    pub fn rotation_z(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(0, 0, @cos(rad));
-        m.set(0, 1, -@sin(rad));
-        m.set(1, 1, @sin(rad));
-        m.set(1, 1, @cos(rad));
-        return Transformation{ .transformation_matrix = m };
-    }
+pub fn rotation_z(rad: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(0, 0, @cos(rad));
+    m.set(0, 1, -@sin(rad));
+    m.set(1, 1, @sin(rad));
+    m.set(1, 1, @cos(rad));
+    return Transformation{ .transformation_matrix = m };
+}
 
-    pub fn shearing(x_y: f64, x_z: f64, y_x: f64, y_z: f64, z_x: f64, z_y: f64) Transformation {
-        var m = Matrix.initWithMatrix(&identity_matrix);
-        m.set(0, 1, x_y);
-        m.set(0, 2, x_z);
-        m.set(1, 0, y_x);
-        m.set(1, 2, y_z);
-        m.set(2, 0, z_x);
-        m.set(2, 1, z_y);
-        return Transformation{ .transformation_matrix = m };
-    }
-};
+pub fn shearing(x_y: f64, x_z: f64, y_x: f64, y_z: f64, z_x: f64, z_y: f64) Transformation {
+    var m = Matrix.initWithMatrix(&identity_matrix);
+    m.set(0, 1, x_y);
+    m.set(0, 2, x_z);
+    m.set(1, 0, y_x);
+    m.set(1, 2, y_z);
+    m.set(2, 0, z_x);
+    m.set(2, 1, z_y);
+    return Transformation{ .transformation_matrix = m };
+}
 
 test "Multiplying by a translation matrix" {
     const transform = Transformation.translation(5, -3, 2);
