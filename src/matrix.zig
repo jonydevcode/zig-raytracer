@@ -34,6 +34,23 @@ pub const Matrix = struct {
         return m;
     }
 
+    pub fn initWithMatrix(src: *const Matrix) Matrix {
+        var m: Matrix = undefined;
+        switch (src.rows) {
+            4 => m = Matrix.init(4, 4),
+            3 => m = Matrix.init(3, 3),
+            2 => m = Matrix.init(2, 2),
+            else => unreachable,
+        }
+
+        for (0..src.rows) |r| {
+            for (0..src.cols) |c| {
+                m.set(r, c, src.get(r, c));
+            }
+        }
+        return m;
+    }
+
     pub fn set(self: *Matrix, row: usize, col: usize, val: f64) void {
         self.values[row * self.cols + col] = val;
     }
