@@ -13,7 +13,8 @@ Contributors should disclose any substantial LLM/AI assistance in pull requests 
 
 ## Common commands
 
-zig build
-zig build run
-zig build test
-zig test src/tuple.zig
+- zig build
+- zig build run
+- zig build test
+- zig test src/tuple.zig
+- zig run src/ex_ch4_clock.zig

@@ -26,11 +26,11 @@ pub fn blue(self: Color) f64 {
 }
 
 pub fn plus(self: Color, other: Color) Color {
-    return Color{ .tuple = self.tuple.plus(other.tuple) };
+    return Color{ .tuple = self.tuple.add(other.tuple) };
 }
 
 pub fn minus(self: Color, other: Color) Color {
-    return Color{ .tuple = self.tuple.minus(other.tuple) };
+    return Color{ .tuple = self.tuple.subtract(other.tuple) };
 }
 
 pub fn multiplyByScalar(self: Color, a: f64) Color {

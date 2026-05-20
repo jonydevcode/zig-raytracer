@@ -31,11 +31,11 @@ pub fn isVector(self: Tuple) bool {
     return float.equal(self.w, 0.0);
 }
 
-pub fn plus(self: Tuple, tuple: Tuple) Tuple {
+pub fn add(self: Tuple, tuple: Tuple) Tuple {
     return Tuple{ .x = self.x + tuple.x, .y = self.y + tuple.y, .z = self.z + tuple.z, .w = self.w + tuple.w };
 }
 
-pub fn minus(self: Tuple, tuple: Tuple) Tuple {
+pub fn subtract(self: Tuple, tuple: Tuple) Tuple {
     return Tuple{ .x = self.x - tuple.x, .y = self.y - tuple.y, .z = self.z - tuple.z, .w = self.w - tuple.w };
 }
 
@@ -98,35 +98,35 @@ test "Adding two tuples" {
     const a1 = Tuple.init(3, -2, 5, 1);
     const a2 = Tuple.init(-2, 3, 1, 0);
 
-    try expect(a1.plus(a2).equal(Tuple.init(1, 1, 6, 1)));
+    try expect(a1.add(a2).equal(Tuple.init(1, 1, 6, 1)));
 }
 
 test "Subtracting two points" {
     const p1 = Tuple.point(3, 2, 1);
     const p2 = Tuple.point(5, 6, 7);
 
-    try expect(p1.minus(p2).equal(Tuple.vector(-2, -4, -6)));
+    try expect(p1.subtract(p2).equal(Tuple.vector(-2, -4, -6)));
 }
 
 test "Subtracting a vector from a point" {
     const p = Tuple.point(3, 2, 1);
     const v = Tuple.vector(5, 6, 7);
 
-    try expect(p.minus(v).equal(Tuple.point(-2, -4, -6)));
+    try expect(p.subtract(v).equal(Tuple.point(-2, -4, -6)));
 }
 
 test "Subtracting two vectors" {
     const v1 = Tuple.vector(3, 2, 1);
     const v2 = Tuple.vector(5, 6, 7);
 
-    try expect(v1.minus(v2).equal(Tuple.vector(-2, -4, -6)));
+    try expect(v1.subtract(v2).equal(Tuple.vector(-2, -4, -6)));
 }
 
 test "Subtracting a vector from the zero vector" {
     const zero = Tuple.vector(0, 0, 0);
     const v = Tuple.vector(1, -2, 3);
 
-    try expect(zero.minus(v).equal(Tuple.vector(-1, 2, -3)));
+    try expect(zero.subtract(v).equal(Tuple.vector(-1, 2, -3)));
 }
 
 test "Negating a tuple" {

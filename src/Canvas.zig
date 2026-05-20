@@ -102,7 +102,7 @@ test "PPM test" {
     try c.writePPM(&alloc.writer);
     const ppm = alloc.written();
 
-    std.debug.print("{s}\n", .{ppm});
+    // std.debug.print("{s}\n", .{ppm});
 
     try expect(std.mem.startsWith(u8, ppm,
         \\P3
