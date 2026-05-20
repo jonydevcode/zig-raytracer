@@ -1,9 +1,9 @@
-pub const canvas = @import("canvas.zig");
-pub const color = @import("color.zig");
 pub const float = @import("float.zig");
-pub const tuple = @import("tuple.zig");
-pub const matrix = @import("matrix.zig");
-pub const transformation = @import("transformation.zig");
+pub const Canvas = @import("canvas.zig");
+pub const Color = @import("color.zig");
+pub const Tuple = @import("tuple.zig");
+pub const Matrix = @import("matrix.zig");
+pub const Transformation = @import("transformation.zig");
 
 test {
     _ = @import("canvas.zig");

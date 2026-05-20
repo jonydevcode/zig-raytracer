@@ -1,208 +1,207 @@
+const Matrix = @This();
+
 const std = @import("std");
 const float = @import("float.zig");
-const tuple = @import("tuple.zig");
+const Tuple = @import("tuple.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
-const Tuple = tuple.Tuple;
+
+values: [16]f64,
+rows: usize,
+cols: usize,
 
 pub const MatrixError = error{
     NotInvertible,
 };
 
-pub const Matrix = struct {
-    values: [16]f64,
-    rows: usize,
-    cols: usize,
+pub fn init(comptime rows: usize, comptime cols: usize) Matrix {
+    return Matrix{ .rows = rows, .cols = cols, .values = [_]f64{0} ** 16 };
+}
 
-    pub fn init(comptime rows: usize, comptime cols: usize) Matrix {
-        return Matrix{ .rows = rows, .cols = cols, .values = [_]f64{0} ** 16 };
+pub fn initWithValues(comptime rows: usize, comptime cols: usize, values: [rows][cols]f64) Matrix {
+    var m = Matrix{
+        .rows = rows,
+        .cols = cols,
+        .values = [_]f64{0} ** 16,
+    };
+
+    for (values, 0..) |row, r| {
+        for (row, 0..) |val, c| {
+            m.set(r, c, val);
+        }
+    }
+    return m;
+}
+
+pub fn initWithMatrix(src: *const Matrix) Matrix {
+    var m: Matrix = undefined;
+    switch (src.rows) {
+        4 => m = Matrix.init(4, 4),
+        3 => m = Matrix.init(3, 3),
+        2 => m = Matrix.init(2, 2),
+        else => unreachable,
     }
 
-    pub fn initWithValues(comptime rows: usize, comptime cols: usize, values: [rows][cols]f64) Matrix {
-        var m = Matrix{
-            .rows = rows,
-            .cols = cols,
-            .values = [_]f64{0} ** 16,
-        };
-
-        for (values, 0..) |row, r| {
-            for (row, 0..) |val, c| {
-                m.set(r, c, val);
-            }
+    for (0..src.rows) |r| {
+        for (0..src.cols) |c| {
+            m.set(r, c, src.get(r, c));
         }
+    }
+    return m;
+}
+
+pub fn set(self: *Matrix, row: usize, col: usize, val: f64) void {
+    self.values[row * self.cols + col] = val;
+}
+
+pub fn get(self: *const Matrix, row: usize, col: usize) f64 {
+    return self.values[row * self.cols + col];
+}
+
+pub fn equal(self: *const Matrix, other: *const Matrix) bool {
+    if (self.rows != other.rows or self.cols != other.cols) return false;
+
+    for (0..self.rows) |r| {
+        for (0..self.cols) |c| {
+            if (!float.equal(self.get(r, c), other.get(r, c))) return false;
+        }
+    }
+
+    return true;
+}
+
+pub fn multiplyBy4x4Matrix(self: *const Matrix, other: *const Matrix) Matrix {
+    var M = Matrix.init(4, 4);
+
+    for (0..M.rows) |r| {
+        for (0..M.cols) |c| {
+            M.set(r, c, self.get(r, 0) * other.get(0, c) +
+                self.get(r, 1) * other.get(1, c) +
+                self.get(r, 2) * other.get(2, c) +
+                self.get(r, 3) * other.get(3, c));
+        }
+    }
+    return M;
+}
+
+pub fn multiplyByTuple(self: *const Matrix, other: Tuple) Tuple {
+    var t: [4]f64 = undefined;
+
+    for (0..self.rows) |r| {
+        t[r] = self.get(r, 0) * other.x +
+            self.get(r, 1) * other.y +
+            self.get(r, 2) * other.z +
+            self.get(r, 3) * other.w;
+    }
+
+    return Tuple.init(t[0], t[1], t[2], t[3]);
+}
+
+pub fn transpose(self: *const Matrix) Matrix {
+    var M = Matrix.init(4, 4);
+
+    for (0..M.rows) |r| {
+        for (0..M.cols) |c| {
+            M.set(r, c, self.get(c, r));
+        }
+    }
+
+    return M;
+}
+
+pub fn determinant(self: *const Matrix) f64 {
+    switch (self.rows) {
+        2 => {
+            const a = self.get(0, 0);
+            const b = self.get(0, 1);
+            const c = self.get(1, 0);
+            const d = self.get(1, 1);
+
+            return a * d - b * c;
+        },
+        3, 4 => {
+            var det: f64 = 0;
+            for (0..self.cols) |c| {
+                det += self.get(0, c) * self.cofactor(0, c);
+            }
+            return det;
+        },
+        else => unreachable,
+    }
+}
+
+fn submatrix_transfer_helper(src: *const Matrix, dest: *Matrix, row: usize, col: usize) void {
+    var dest_r: usize = 0;
+    var dest_c: usize = 0;
+    for (0..src.rows) |src_r| {
+        if (src_r == row) continue;
+        dest_c = 0;
+        for (0..src.cols) |src_c| {
+            if (src_c == col) continue;
+            dest.set(dest_r, dest_c, src.get(src_r, src_c));
+            dest_c += 1;
+        }
+        dest_r += 1;
+    }
+}
+
+/// Returns a copy of the given matrix with the given row and column removed
+pub fn submatrix(self: *const Matrix, row: usize, col: usize) Matrix {
+    var M: Matrix = undefined;
+    switch (self.rows) {
+        4 => {
+            M = Matrix.init(3, 3);
+        },
+        3 => {
+            M = Matrix.init(2, 2);
+        },
+        else => unreachable,
+    }
+    submatrix_transfer_helper(self, &M, row, col);
+    return M;
+}
+
+// The minor of an element at row i and column j is the determinant of the sub-matrix at (i,j).
+pub fn minor(self: *const Matrix, row: usize, col: usize) f64 {
+    const B = self.submatrix(row, col);
+    return B.determinant();
+}
+
+pub fn cofactor(self: *const Matrix, row: usize, col: usize) f64 {
+    const m = self.minor(row, col);
+    if ((row + col) % 2 == 1) {
+        return -m;
+    } else {
         return m;
     }
+}
 
-    pub fn initWithMatrix(src: *const Matrix) Matrix {
-        var m: Matrix = undefined;
-        switch (src.rows) {
-            4 => m = Matrix.init(4, 4),
-            3 => m = Matrix.init(3, 3),
-            2 => m = Matrix.init(2, 2),
-            else => unreachable,
-        }
+pub fn isInvertible(self: *const Matrix) bool {
+    return self.determinant() != 0;
+}
 
-        for (0..src.rows) |r| {
-            for (0..src.cols) |c| {
-                m.set(r, c, src.get(r, c));
-            }
-        }
-        return m;
+pub fn inverse(self: *const Matrix) MatrixError!Matrix {
+    if (float.equal(self.determinant(), 0)) return error.NotInvertible;
+
+    var M2: Matrix = undefined;
+
+    switch (self.rows) {
+        4 => M2 = Matrix.init(4, 4),
+        3 => M2 = Matrix.init(3, 3),
+        2 => M2 = Matrix.init(2, 2),
+        else => unreachable,
     }
 
-    pub fn set(self: *Matrix, row: usize, col: usize, val: f64) void {
-        self.values[row * self.cols + col] = val;
-    }
-
-    pub fn get(self: *const Matrix, row: usize, col: usize) f64 {
-        return self.values[row * self.cols + col];
-    }
-
-    pub fn equal(self: *const Matrix, other: *const Matrix) bool {
-        if (self.rows != other.rows or self.cols != other.cols) return false;
-
-        for (0..self.rows) |r| {
-            for (0..self.cols) |c| {
-                if (!float.equal(self.get(r, c), other.get(r, c))) return false;
-            }
-        }
-
-        return true;
-    }
-
-    pub fn multiplyBy4x4Matrix(self: *const Matrix, other: *const Matrix) Matrix {
-        var M = Matrix.init(4, 4);
-
-        for (0..M.rows) |r| {
-            for (0..M.cols) |c| {
-                M.set(r, c, self.get(r, 0) * other.get(0, c) +
-                    self.get(r, 1) * other.get(1, c) +
-                    self.get(r, 2) * other.get(2, c) +
-                    self.get(r, 3) * other.get(3, c));
-            }
-        }
-        return M;
-    }
-
-    pub fn multiplyByTuple(self: *const Matrix, other: Tuple) Tuple {
-        var t: [4]f64 = undefined;
-
-        for (0..self.rows) |r| {
-            t[r] = self.get(r, 0) * other.x +
-                self.get(r, 1) * other.y +
-                self.get(r, 2) * other.z +
-                self.get(r, 3) * other.w;
-        }
-
-        return Tuple.init(t[0], t[1], t[2], t[3]);
-    }
-
-    pub fn transpose(self: *const Matrix) Matrix {
-        var M = Matrix.init(4, 4);
-
-        for (0..M.rows) |r| {
-            for (0..M.cols) |c| {
-                M.set(r, c, self.get(c, r));
-            }
-        }
-
-        return M;
-    }
-
-    pub fn determinant(self: *const Matrix) f64 {
-        switch (self.rows) {
-            2 => {
-                const a = self.get(0, 0);
-                const b = self.get(0, 1);
-                const c = self.get(1, 0);
-                const d = self.get(1, 1);
-
-                return a * d - b * c;
-            },
-            3, 4 => {
-                var det: f64 = 0;
-                for (0..self.cols) |c| {
-                    det += self.get(0, c) * self.cofactor(0, c);
-                }
-                return det;
-            },
-            else => unreachable,
+    for (0..self.rows) |r| {
+        for (0..self.cols) |c| {
+            const cof = self.cofactor(r, c);
+            M2.set(c, r, cof / self.determinant());
         }
     }
 
-    fn submatrix_transfer_helper(src: *const Matrix, dest: *Matrix, row: usize, col: usize) void {
-        var dest_r: usize = 0;
-        var dest_c: usize = 0;
-        for (0..src.rows) |src_r| {
-            if (src_r == row) continue;
-            dest_c = 0;
-            for (0..src.cols) |src_c| {
-                if (src_c == col) continue;
-                dest.set(dest_r, dest_c, src.get(src_r, src_c));
-                dest_c += 1;
-            }
-            dest_r += 1;
-        }
-    }
-
-    /// Returns a copy of the given matrix with the given row and column removed
-    pub fn submatrix(self: *const Matrix, row: usize, col: usize) Matrix {
-        var M: Matrix = undefined;
-        switch (self.rows) {
-            4 => {
-                M = Matrix.init(3, 3);
-            },
-            3 => {
-                M = Matrix.init(2, 2);
-            },
-            else => unreachable,
-        }
-        submatrix_transfer_helper(self, &M, row, col);
-        return M;
-    }
-
-    // The minor of an element at row i and column j is the determinant of the sub-matrix at (i,j).
-    pub fn minor(self: *const Matrix, row: usize, col: usize) f64 {
-        const B = self.submatrix(row, col);
-        return B.determinant();
-    }
-
-    pub fn cofactor(self: *const Matrix, row: usize, col: usize) f64 {
-        const m = self.minor(row, col);
-        if ((row + col) % 2 == 1) {
-            return -m;
-        } else {
-            return m;
-        }
-    }
-
-    pub fn isInvertible(self: *const Matrix) bool {
-        return self.determinant() != 0;
-    }
-
-    pub fn inverse(self: *const Matrix) MatrixError!Matrix {
-        if (float.equal(self.determinant(), 0)) return error.NotInvertible;
-
-        var M2: Matrix = undefined;
-
-        switch (self.rows) {
-            4 => M2 = Matrix.init(4, 4),
-            3 => M2 = Matrix.init(3, 3),
-            2 => M2 = Matrix.init(2, 2),
-            else => unreachable,
-        }
-
-        for (0..self.rows) |r| {
-            for (0..self.cols) |c| {
-                const cof = self.cofactor(r, c);
-                M2.set(c, r, cof / self.determinant());
-            }
-        }
-
-        return M2;
-    }
-};
+    return M2;
+}
 
 pub const identity_matrix = Matrix.initWithValues(4, 4, .{
     .{ 1, 0, 0, 0 },

@@ -1,80 +1,80 @@
+const Tuple = @This();
+
 const std = @import("std");
 const float = @import("float.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
 
-pub const Tuple = struct {
-    x: f64,
-    y: f64,
-    z: f64,
-    w: f64, // 0 = direction, 1 = point
+x: f64,
+y: f64,
+z: f64,
+w: f64, // 0 = direction, 1 = point
 
-    pub fn init(x: f64, y: f64, z: f64, w: f64) Tuple {
-        return Tuple{ .x = x, .y = y, .z = z, .w = w };
-    }
+pub fn init(x: f64, y: f64, z: f64, w: f64) Tuple {
+    return Tuple{ .x = x, .y = y, .z = z, .w = w };
+}
 
-    pub fn point(x: f64, y: f64, z: f64) Tuple {
-        return Tuple{ .x = x, .y = y, .z = z, .w = 1.0 };
-    }
+pub fn point(x: f64, y: f64, z: f64) Tuple {
+    return Tuple{ .x = x, .y = y, .z = z, .w = 1.0 };
+}
 
-    pub fn vector(x: f64, y: f64, z: f64) Tuple {
-        return Tuple{ .x = x, .y = y, .z = z, .w = 0.0 };
-    }
+pub fn vector(x: f64, y: f64, z: f64) Tuple {
+    return Tuple{ .x = x, .y = y, .z = z, .w = 0.0 };
+}
 
-    pub fn isPoint(self: Tuple) bool {
-        return float.equal(self.w, 1.0);
-    }
+pub fn isPoint(self: Tuple) bool {
+    return float.equal(self.w, 1.0);
+}
 
-    pub fn isVector(self: Tuple) bool {
-        return float.equal(self.w, 0.0);
-    }
+pub fn isVector(self: Tuple) bool {
+    return float.equal(self.w, 0.0);
+}
 
-    pub fn plus(self: Tuple, tuple: Tuple) Tuple {
-        return Tuple{ .x = self.x + tuple.x, .y = self.y + tuple.y, .z = self.z + tuple.z, .w = self.w + tuple.w };
-    }
+pub fn plus(self: Tuple, tuple: Tuple) Tuple {
+    return Tuple{ .x = self.x + tuple.x, .y = self.y + tuple.y, .z = self.z + tuple.z, .w = self.w + tuple.w };
+}
 
-    pub fn minus(self: Tuple, tuple: Tuple) Tuple {
-        return Tuple{ .x = self.x - tuple.x, .y = self.y - tuple.y, .z = self.z - tuple.z, .w = self.w - tuple.w };
-    }
+pub fn minus(self: Tuple, tuple: Tuple) Tuple {
+    return Tuple{ .x = self.x - tuple.x, .y = self.y - tuple.y, .z = self.z - tuple.z, .w = self.w - tuple.w };
+}
 
-    pub fn equal(self: Tuple, tuple: Tuple) bool {
-        return float.equal(self.x, tuple.x) and float.equal(self.y, tuple.y) and float.equal(self.z, tuple.z) and float.equal(self.w, tuple.w);
-    }
+pub fn equal(self: Tuple, tuple: Tuple) bool {
+    return float.equal(self.x, tuple.x) and float.equal(self.y, tuple.y) and float.equal(self.z, tuple.z) and float.equal(self.w, tuple.w);
+}
 
-    pub fn negate(self: Tuple) Tuple {
-        return Tuple{ .x = -self.x, .y = -self.y, .z = -self.z, .w = -self.w };
-    }
+pub fn negate(self: Tuple) Tuple {
+    return Tuple{ .x = -self.x, .y = -self.y, .z = -self.z, .w = -self.w };
+}
 
-    pub fn multiplyByScalar(self: Tuple, a: f64) Tuple {
-        return Tuple{ .x = a * self.x, .y = a * self.y, .z = a * self.z, .w = a * self.w };
-    }
+pub fn multiplyByScalar(self: Tuple, a: f64) Tuple {
+    return Tuple{ .x = a * self.x, .y = a * self.y, .z = a * self.z, .w = a * self.w };
+}
 
-    pub fn divideByScalar(self: Tuple, a: f64) Tuple {
-        return Tuple{ .x = self.x / a, .y = self.y / a, .z = self.z / a, .w = self.w / a };
-    }
+pub fn divideByScalar(self: Tuple, a: f64) Tuple {
+    return Tuple{ .x = self.x / a, .y = self.y / a, .z = self.z / a, .w = self.w / a };
+}
 
-    pub fn magnitude(self: Tuple) f64 {
-        return std.math.sqrt(self.x * self.x + self.y * self.y + self.z * self.z + self.w * self.w);
-    }
+pub fn magnitude(self: Tuple) f64 {
+    return std.math.sqrt(self.x * self.x + self.y * self.y + self.z * self.z + self.w * self.w);
+}
 
-    pub fn normalize(self: Tuple) Tuple {
-        const mag = self.magnitude();
-        return Tuple{ .x = self.x / mag, .y = self.y / mag, .z = self.z / mag, .w = self.w / mag };
-    }
+pub fn normalize(self: Tuple) Tuple {
+    const mag = self.magnitude();
+    return Tuple{ .x = self.x / mag, .y = self.y / mag, .z = self.z / mag, .w = self.w / mag };
+}
 
-    pub fn dot(self: Tuple, other: Tuple) f64 {
-        return self.x * other.x +
-            self.y * other.y +
-            self.z * other.z + self.w * other.w;
-    }
+pub fn dot(self: Tuple, other: Tuple) f64 {
+    return self.x * other.x +
+        self.y * other.y +
+        self.z * other.z + self.w * other.w;
+}
 
-    pub fn cross(self: Tuple, other: Tuple) Tuple {
-        assert(self.isVector());
-        assert(other.isVector());
-        return Tuple.vector(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
-    }
-};
+pub fn cross(self: Tuple, other: Tuple) Tuple {
+    assert(self.isVector());
+    assert(other.isVector());
+    return Tuple.vector(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
+}
 
 test "A tuple with w=1.0 is a point" {
     const a = Tuple.init(4.3, -4.2, 3.1, 1.0);

@@ -1,26 +1,25 @@
 const std = @import("std");
 const float = @import("float.zig");
-const tuple = @import("tuple.zig");
-const matrix = @import("matrix.zig");
+const Tuple = @import("tuple.zig");
+const Matrix = @import("matrix.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
-const Tuple = tuple.Tuple;
-const Matrix = matrix.Matrix;
 const pi = std.math.pi;
+const identity_matrix = Matrix.identity_matrix;
 
 pub const Transformation = struct {
     transformation_matrix: Matrix,
 
     pub fn translation(x: f64, y: f64, z: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(0, 3, x);
         m.set(1, 3, y);
         m.set(2, 3, z);
         return Transformation{ .transformation_matrix = m };
     }
 
-    pub fn inverse(t: *const Transformation) matrix.MatrixError!Transformation {
+    pub fn inverse(t: *const Transformation) Matrix.MatrixError!Transformation {
         const inv_mat = try t.transformation_matrix.inverse();
         return Transformation{ .transformation_matrix = inv_mat };
     }
@@ -38,7 +37,7 @@ pub const Transformation = struct {
     }
 
     pub fn scaling(x: f64, y: f64, z: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(0, 0, x);
         m.set(1, 1, y);
         m.set(2, 2, z);
@@ -46,7 +45,7 @@ pub const Transformation = struct {
     }
 
     pub fn rotation_x(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(1, 1, @cos(rad));
         m.set(1, 2, -@sin(rad));
         m.set(2, 1, @sin(rad));
@@ -55,7 +54,7 @@ pub const Transformation = struct {
     }
 
     pub fn rotation_y(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(0, 0, @cos(rad));
         m.set(0, 2, @sin(rad));
         m.set(2, 0, -@sin(rad));
@@ -64,7 +63,7 @@ pub const Transformation = struct {
     }
 
     pub fn rotation_z(rad: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(0, 0, @cos(rad));
         m.set(0, 1, -@sin(rad));
         m.set(1, 1, @sin(rad));
@@ -73,7 +72,7 @@ pub const Transformation = struct {
     }
 
     pub fn shearing(x_y: f64, x_z: f64, y_x: f64, y_z: f64, z_x: f64, z_y: f64) Transformation {
-        var m = Matrix.initWithMatrix(&matrix.identity_matrix);
+        var m = Matrix.initWithMatrix(&identity_matrix);
         m.set(0, 1, x_y);
         m.set(0, 2, x_z);
         m.set(1, 0, y_x);
