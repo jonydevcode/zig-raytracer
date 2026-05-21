@@ -39,4 +39,14 @@ pub fn build(b: *std.Build) void {
 
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_unit_tests.step);
+
+    const ch5_exe = b.addExecutable(.{
+        .name = "ch5",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/ex_ch5_spherecast.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    b.installArtifact(ch5_exe);
 }

@@ -1,7 +1,7 @@
 const Transformation = @This();
 
 const std = @import("std");
-const float = @import("Float.zig");
+const float = @import("float.zig");
 const Tuple = @import("Tuple.zig");
 const Matrix = @import("Matrix.zig");
 const expect = std.testing.expect;
@@ -11,6 +11,10 @@ const pi = std.math.pi;
 const identity_matrix = Matrix.identity_matrix;
 
 transformation_matrix: Matrix,
+
+pub const identity_transformation = Transformation{
+    .transformation_matrix = identity_matrix,
+};
 
 pub fn translation(x: f64, y: f64, z: f64) Transformation {
     var m = Matrix.initWithMatrix(&identity_matrix);

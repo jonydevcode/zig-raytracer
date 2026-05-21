@@ -1,6 +1,7 @@
 const IntersectionList = @This();
 
 const std = @import("std");
+const float = @import("float.zig");
 const Intersection = @import("Intersection.zig");
 const Sphere = @import("Sphere.zig");
 const expect = std.testing.expect;
@@ -26,7 +27,7 @@ pub fn initWith(allocator: std.mem.Allocator, intersections: []const Intersectio
 
     try list.intersections.appendSlice(allocator, intersections);
 
-    std.mem.sortUnstable(Intersection, list.intersections.items, {}, lessThanFn);
+    // std.mem.sortUnstable(Intersection, list.intersections.items, {}, lessThanFn);
 
     return list;
 }
@@ -45,7 +46,7 @@ pub fn len(self: *IntersectionList) usize {
 
 pub fn append(self: *IntersectionList, allocator: std.mem.Allocator, item: Intersection) !void {
     try self.intersections.append(allocator, item);
-    std.mem.sortUnstable(Intersection, self.intersections.items, {}, lessThanFn);
+    // std.mem.sortUnstable(Intersection, self.intersections.items, {}, lessThanFn);
 }
 
 pub fn at(self: *IntersectionList, index: usize) Intersection {
@@ -54,10 +55,22 @@ pub fn at(self: *IntersectionList, index: usize) Intersection {
 }
 
 pub fn hit(self: *const IntersectionList) ?Intersection {
+    var lowest_positive_t: ?f64 = null;
+    var hit_intersection: ?Intersection = null;
     for (self.intersections.items) |intersection| {
-        if (intersection.t >= 0) return intersection;
+        if (float.greaterThanOrEqual(intersection.t, 0)) {
+            if (lowest_positive_t) |old_val| {
+                if (float.lessThan(intersection.t, old_val)) {
+                    lowest_positive_t = intersection.t;
+                    hit_intersection = intersection;
+                }
+            } else {
+                lowest_positive_t = intersection.t;
+                hit_intersection = intersection;
+            }
+        }
     }
-    return null;
+    return hit_intersection;
 }
 
 test "Basic IntersectionList functionality" {
@@ -94,4 +107,36 @@ test "The hit, when all intersections have positive t" {
     defer xs.deinit(std.testing.allocator);
     const i = xs.hit() orelse return error.TestExpectedNonNull;
     try expect(i.equal(int1));
+}
+
+test "The hit, when some intersections have negative t" {
+    const s = Sphere.initAtOrigin(0);
+    const int1 = Intersection.init(-1, &s);
+    const int2 = Intersection.init(2, &s);
+    var xs = try IntersectionList.initWith(std.testing.allocator, &[_]Intersection{ int1, int2 });
+    defer xs.deinit(std.testing.allocator);
+    const i = xs.hit() orelse return error.TestExpectedNonNull;
+    try expect(i.equal(int2));
+}
+
+test "The hit, when all intersections have negative t" {
+    const s = Sphere.initAtOrigin(0);
+    const int1 = Intersection.init(-2, &s);
+    const int2 = Intersection.init(-1, &s);
+    var xs = try IntersectionList.initWith(std.testing.allocator, &[_]Intersection{ int1, int2 });
+    defer xs.deinit(std.testing.allocator);
+    const i = xs.hit();
+    try expect(i == null);
+}
+
+test "The hit is always the lowest nonnegative intersection" {
+    const s = Sphere.initAtOrigin(0);
+    const int1 = Intersection.init(5, &s);
+    const int2 = Intersection.init(7, &s);
+    const int3 = Intersection.init(-3, &s);
+    const int4 = Intersection.init(2, &s);
+    var xs = try IntersectionList.initWith(std.testing.allocator, &[_]Intersection{ int1, int2, int3, int4 });
+    defer xs.deinit(std.testing.allocator);
+    const i = xs.hit() orelse return error.TestExpectedNonNull;
+    try expect(i.equal(int4));
 }
