@@ -7,15 +7,17 @@ const Intersection = @import("Intersection.zig");
 const Ray = @import("Ray.zig");
 const Matrix = @import("Matrix.zig");
 const Transformation = @import("Transformation.zig");
+const Material = @import("Material.zig");
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const assert = std.debug.assert;
 
-id: usize,
+id: usize = 0,
 origin: Tuple,
 transform: *const Transformation = &Transformation.identity_transformation,
+material: Material = Material.init(),
 
-pub fn initAtOrigin(id: usize) Sphere {
+pub fn init(id: usize) Sphere {
     return Sphere{
         .id = id,
         .origin = Tuple.point(0, 0, 0),
@@ -57,7 +59,7 @@ pub fn normal_at(self: *const Sphere, p: Tuple) Tuple {
 
 test "A ray intersects a sphere at two points" {
     const r = Ray.init(Tuple.point(0, 0, -5), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
     try expect(float.equal(xs.items[0].t, 4.0));
@@ -66,7 +68,7 @@ test "A ray intersects a sphere at two points" {
 
 test "A ray intersects a sphere at a tangent" {
     const r = Ray.init(Tuple.point(0, 1, -5), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
     try expect(float.equal(xs.items[0].t, 5.0));
@@ -75,14 +77,14 @@ test "A ray intersects a sphere at a tangent" {
 
 test "A ray misses a sphere" {
     const r = Ray.init(Tuple.point(0, 2, -5), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 0);
 }
 
 test "A ray originates inside a sphere" {
     const r = Ray.init(Tuple.point(0, 0, 0), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
     try expect(float.equal(xs.items[0].t, -1.0));
@@ -91,7 +93,7 @@ test "A ray originates inside a sphere" {
 
 test "A sphere is behind a ray" {
     const r = Ray.init(Tuple.point(0, 0, 5), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
     try expect(float.equal(xs.items[0].t, -6.0));
@@ -100,7 +102,7 @@ test "A sphere is behind a ray" {
 
 test "Intersect sets the object on the intersection" {
     const r = Ray.init(Tuple.point(0, 0, -5), Tuple.vector(0, 0, 1));
-    const s = Sphere.initAtOrigin(1);
+    const s = Sphere.init(1);
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
     try expectEqual(xs.items[0].object, &s);
@@ -108,12 +110,12 @@ test "Intersect sets the object on the intersection" {
 }
 
 test "A sphere's default transformation" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     try expect(s.transform.transformation_matrix.equal(&Matrix.identity_matrix));
 }
 
 test "Changing a sphere's transformation" {
-    var s = Sphere.initAtOrigin(0);
+    var s = Sphere.init(0);
     const t = Transformation.translation(2, 3, 4);
     s.setTransform(&t);
     try expect(s.transform.transformation_matrix.equal(&t.transformation_matrix));
@@ -121,7 +123,7 @@ test "Changing a sphere's transformation" {
 
 test "Intersecting a scaled sphere with a ray" {
     const r = Ray.init(Tuple.point(0, 0, -5), Tuple.vector(0, 0, 1));
-    var s = Sphere.initAtOrigin(0);
+    var s = Sphere.init(0);
     s.setTransform(&Transformation.scaling(2, 2, 2));
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 2);
@@ -131,14 +133,14 @@ test "Intersecting a scaled sphere with a ray" {
 
 test "Intersecting a translated sphere with a ray" {
     const r = Ray.init(Tuple.point(0, 0, -5), Tuple.vector(0, 0, 1));
-    var s = Sphere.initAtOrigin(0);
+    var s = Sphere.init(0);
     s.setTransform(&Transformation.translation(5, 0, 0));
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 0);
 }
 
 test "Sphere normals" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const n1 = s.normal_at(Tuple.point(1, 0, 0));
     try expect(n1.equal(Tuple.vector(1, 0, 0)));
     const n2 = s.normal_at(Tuple.point(0, 1, 0));
@@ -151,8 +153,16 @@ test "Sphere normals" {
 }
 
 test "The normal is a normalized vector" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const k: f64 = @sqrt(3.0) / 3.0;
     const n = s.normal_at(Tuple.point(k, k, k));
     try expect(n.equal(n.normalize()));
+}
+
+test "A sphere may be assigned a material" {
+    var s = Sphere.init(0);
+    var m = Material.init();
+    m.ambient = 1;
+    s.material = m;
+    try expect(s.material.equal(m));
 }

@@ -36,7 +36,7 @@ pub fn main(init: std.process.Init) !void {
     defer canvas.deinit(allocator);
 
     const color = Color.init(1, 0, 0);
-    var shape = Sphere.initAtOrigin(999);
+    var shape = Sphere.init(999);
     shape.setTransform(&Transformation.scaling(1, 0.5, 1));
 
     for (0..canvas_side) |y| {

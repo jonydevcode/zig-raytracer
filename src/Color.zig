@@ -9,6 +9,8 @@ const assert = std.debug.assert;
 
 tuple: Tuple,
 
+pub const black = Color.init(0, 0, 0);
+
 pub fn init(r: f64, g: f64, b: f64) Color {
     return Color{ .tuple = Tuple.init(r, g, b, 0) };
 }

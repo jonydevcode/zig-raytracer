@@ -56,7 +56,7 @@ pub fn equal(self: Intersection, other: Intersection) bool {
 }
 
 test "The hit, when all intersections have positive t" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const int1 = Intersection.init(1, &s);
     const int2 = Intersection.init(2, &s);
     var xs = Batch{};
@@ -67,7 +67,7 @@ test "The hit, when all intersections have positive t" {
 }
 
 test "The hit, when some intersections have negative t" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const int1 = Intersection.init(-1, &s);
     const int2 = Intersection.init(2, &s);
     var xs = Batch{};
@@ -78,7 +78,7 @@ test "The hit, when some intersections have negative t" {
 }
 
 test "The hit, when all intersections have negative t" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const int1 = Intersection.init(-2, &s);
     const int2 = Intersection.init(-1, &s);
     var xs = Batch{};
@@ -89,7 +89,7 @@ test "The hit, when all intersections have negative t" {
 }
 
 test "The hit is always the lowest nonnegative intersection" {
-    const s = Sphere.initAtOrigin(0);
+    const s = Sphere.init(0);
     const int1 = Intersection.init(5, &s);
     const int2 = Intersection.init(7, &s);
     const int3 = Intersection.init(-3, &s);
