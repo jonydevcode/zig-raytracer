@@ -49,4 +49,14 @@ pub fn build(b: *std.Build) void {
         }),
     });
     b.installArtifact(ch5_exe);
+
+    const ch6_exe = b.addExecutable(.{
+        .name = "ch6",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/ex_ch6_sphere3d.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    b.installArtifact(ch6_exe);
 }

@@ -17,7 +17,7 @@ pub fn main(init: std.process.Init) !void {
     const ray_origin = Tuple.point(0, 0, -5);
     const wall_z: f64 = 10;
     const wall_size: f64 = 7;
-    const canvas_side: usize = 100;
+    const canvas_side: usize = 1000;
     const pixel_size: f64 = wall_size / @as(f64, @floatFromInt(canvas_side));
     const half = wall_size / 2;
 
@@ -38,7 +38,7 @@ pub fn main(init: std.process.Init) !void {
     const light = Light.point_light(light_position, light_color);
 
     // squashes the sphere along the y-axis
-    shape.setTransform(&Transformation.scaling(1, 0.5, 1));
+    // shape.setTransform(&Transformation.scaling(1, 0.5, 1));
 
     for (0..canvas_side) |y| {
         const world_y = half - pixel_size * @as(f64, @floatFromInt(y)); // ???
@@ -58,7 +58,7 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    var file = try std.Io.Dir.cwd().createFile(init.io, "ex_ch6_spherecast.ppm", .{ .truncate = true });
+    var file = try std.Io.Dir.cwd().createFile(init.io, "ex_ch6_sphere3d.ppm", .{ .truncate = true });
     defer file.close(init.io);
     var buffer: [4096]u8 = undefined;
     var file_writer = file.writer(init.io, &buffer);
