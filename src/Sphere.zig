@@ -46,6 +46,15 @@ pub fn setTransform(self: *Sphere, t: *const Transformation) void {
     self.transform = t;
 }
 
+pub fn normal_at(self: *const Sphere, p: Tuple) Tuple {
+    const t_inv = self.transform.inverse() catch unreachable;
+    const object_point = t_inv.multiplyByTuple(p);
+    const object_normal = object_point.subtract(Tuple.point(0, 0, 0));
+    var world_normal = t_inv.transformation_matrix.transpose().multiplyByTuple(object_normal);
+    world_normal.w = 0;
+    return world_normal.normalize();
+}
+
 test "A ray intersects a sphere at two points" {
     const r = Ray.init(Tuple.point(0, 0, -5), Tuple.vector(0, 0, 1));
     const s = Sphere.initAtOrigin(1);
@@ -126,4 +135,24 @@ test "Intersecting a translated sphere with a ray" {
     s.setTransform(&Transformation.translation(5, 0, 0));
     const xs = s.intersect(&r);
     try expectEqual(xs.len, 0);
+}
+
+test "Sphere normals" {
+    const s = Sphere.initAtOrigin(0);
+    const n1 = s.normal_at(Tuple.point(1, 0, 0));
+    try expect(n1.equal(Tuple.vector(1, 0, 0)));
+    const n2 = s.normal_at(Tuple.point(0, 1, 0));
+    try expect(n2.equal(Tuple.vector(0, 1, 0)));
+    const n3 = s.normal_at(Tuple.point(0, 0, 1));
+    try expect(n3.equal(Tuple.vector(0, 0, 1)));
+    const k: f64 = @sqrt(3.0) / 3.0;
+    const n4 = s.normal_at(Tuple.point(k, k, k));
+    try expect(n4.equal(Tuple.vector(k, k, k)));
+}
+
+test "The normal is a normalized vector" {
+    const s = Sphere.initAtOrigin(0);
+    const k: f64 = @sqrt(3.0) / 3.0;
+    const n = s.normal_at(Tuple.point(k, k, k));
+    try expect(n.equal(n.normalize()));
 }

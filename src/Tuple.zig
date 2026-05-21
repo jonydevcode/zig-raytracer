@@ -76,8 +76,12 @@ pub fn cross(self: Tuple, other: Tuple) Tuple {
     return Tuple.vector(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
 }
 
-pub fn clone(self: Tuple) Tuple {
-    return Tuple{ .x = self.x, .y = self.y, .z = self.z, .w = self.w };
+// pub fn clone(self: Tuple) Tuple {
+//     return Tuple{ .x = self.x, .y = self.y, .z = self.z, .w = self.w };
+// }
+
+pub fn reflect(self: Tuple, normal: Tuple) Tuple {
+    return self.subtract(normal.multiplyByScalar(2 * self.dot(normal)));
 }
 
 test "A tuple with w=1.0 is a point" {
@@ -184,4 +188,12 @@ test "The cross product of two vectors" {
     const b = Tuple.vector(2, 3, 4);
     try expect(a.cross(b).equal(Tuple.vector(-1, 2, -1)));
     try expect(b.cross(a).equal(Tuple.vector(1, -2, 1)));
+}
+
+test "Reflecting a vector off a slanted surface" {
+    const v = Tuple.vector(0, -1, 0);
+    const k: f64 = @sqrt(2.0) / 2.0;
+    const n = Tuple.vector(k, k, 0);
+    const r = v.reflect(n);
+    try expect(r.equal(Tuple.vector(1, 0, 0)));
 }
